@@ -67,6 +67,11 @@ body.s-ring #main{gap:0}
 #vis.beat2{animation:beat .5s ease-in-out infinite}
 .flk{animation:flk .18s ease-in-out infinite alternate; transform-origin:0 0}
 @keyframes flk{from{transform:scale(1,1) rotate(-3deg)}to{transform:scale(.92,1.1) rotate(3deg)}}
+@keyframes chsway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes chjump{0%,100%{transform:translateY(0) scale(1.05,.95)}45%{transform:translateY(-26px) scale(.96,1.05)}}
+.chs{animation:chsway 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.chs.fast{animation-duration:.7s}
+.chj{animation:chjump .55s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
 @keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.045)}30%{transform:scale(.99)}45%{transform:scale(1.03)}}
 #msg{font-size:clamp(18px,3.4vh,34px); color:var(--c2); min-height:1.3em; transition:color .6s}
 #ctrl{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:1vh; transition:opacity .4s}
@@ -230,6 +235,11 @@ const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
    root 안에서 data-k 로 찾으니 고르기 화면 미리보기에도 같은 그림을 쓸 수 있다 */
 const q=(r,k)=>r.querySelector(`[data-k="${k}"]`);
 const at=(el,o)=>{ if(el) for(const k in o) el.setAttribute(k,o[k]); };
+/* 동물 친구(햄스터·토끼·고양이): 둘레 고리가 줄고, 표정이 바뀜(여유→얼마 안 남음→끝) */
+function chDraw(p,r){ at(q(r,'rg'),{'stroke-dasharray':`${1000*p} 1000`,opacity:p<=0?0:1});
+  const m=p<=0?'dizzy':p<.25?'wow':'happy';
+  for(const k of ['happy','wow','dizzy']) at(q(r,'f_'+k),{display:k===m?'inline':'none'});
+  const c=q(r,'ch'); if(c){ const want=p<=0?'chj':p<.25?'chs fast':'chs'; if(c.getAttribute('class')!==want) c.setAttribute('class',want); } }
 const STYLES={
   ring:{nm:'⭕ 줄어드는 원', svg:()=>`<svg viewBox="0 0 200 200">
       <circle cx="100" cy="100" r="86" fill="#fff" stroke="rgba(0,0,0,.06)" stroke-width="22"/>
@@ -318,6 +328,40 @@ const STYLES={
     draw(p,r){ const s=.3+.7*Math.sqrt(p), cy=20+66*s, wob=p<.15? Math.sin(performance.now()/90)*4*(1-p/.15):0;
       at(q(r,'bl'),{transform:`translate(${100+wob} ${cy}) scale(${s*(1+ (p<.15?.06*Math.sin(performance.now()/60):0))} ${s})`});
       const by=cy+66*s; at(q(r,'str'),{d:`M${100+wob} ${by} C ${88} ${by+30}, ${112} ${by+50}, 100 196`}); } },
+  hamster:{nm:'🐹 햄스터 도토리', svg:()=>`<svg viewBox="0 0 200 200">
+      <circle cx="100" cy="100" r="90" fill="#fff" stroke="rgba(0,0,0,.06)" stroke-width="12"/>
+      <circle data-k="rg" cx="100" cy="100" r="90" fill="none" stroke="var(--c)" stroke-width="12" stroke-linecap="round" transform="rotate(-90 100 100)" pathLength="1000" stroke-dasharray="1000 1000"/>
+      <g transform="translate(100 108) scale(0.86)"><g data-k="ch" class="chs"><g stroke="#8a5a3c" stroke-width="3">
+<ellipse cx="-42" cy="-48" rx="16" ry="15" fill="#f2b878"/><ellipse cx="-42" cy="-46" rx="8" ry="7" fill="#ffc9c2" stroke="none"/>
+<ellipse cx="42" cy="-48" rx="16" ry="15" fill="#f2b878"/><ellipse cx="42" cy="-46" rx="8" ry="7" fill="#ffc9c2" stroke="none"/>
+<path d="M-70,20 C-74,-60 74,-60 70,20 C66,62 -66,62 -70,20Z" fill="#f2b878"/>
+<path d="M-48,10 C-50,-20 50,-20 48,10 C46,52 -46,52 -48,10Z" fill="#fff4e4" stroke="none"/>
+<ellipse cx="-30" cy="56" rx="11" ry="7" fill="#ffd8c8"/><ellipse cx="30" cy="56" rx="11" ry="7" fill="#ffd8c8"/>
+</g><g data-k="f_happy" display="inline"><ellipse cx="-22" cy="-6" rx="6" ry="7.5" fill="#3a2a2a"/><circle cx="-20" cy="-9" r="2.3" fill="#fff"/><ellipse cx="22" cy="-6" rx="6" ry="7.5" fill="#3a2a2a"/><circle cx="24" cy="-9" r="2.3" fill="#fff"/><path d="M-7,8 q3.5,5 7,0 q3.5,5 7,0" fill="none" stroke="#3a2a2a" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="-38" cy="4" rx="9" ry="5.5" fill="#ff9fb0" opacity=".75"/><ellipse cx="38" cy="4" rx="9" ry="5.5" fill="#ff9fb0" opacity=".75"/><ellipse cx="0" cy="6" rx="4" ry="3" fill="#e0707f"/></g><g data-k="f_wow" display="none"><circle cx="-22" cy="-6" r="7" fill="#fff" stroke="#3a2a2a" stroke-width="2.6"/><circle cx="-22" cy="-5" r="3.6" fill="#3a2a2a"/><circle cx="22" cy="-6" r="7" fill="#fff" stroke="#3a2a2a" stroke-width="2.6"/><circle cx="22" cy="-5" r="3.6" fill="#3a2a2a"/><ellipse cx="0" cy="12" rx="5" ry="6.5" fill="#b5473f"/><path d="M40,-34 q-4,10 0,14 q4,-4 0,-14z" fill="#8fd3ff"/><ellipse cx="-38" cy="4" rx="9" ry="5.5" fill="#ff9fb0" opacity=".75"/><ellipse cx="38" cy="4" rx="9" ry="5.5" fill="#ff9fb0" opacity=".75"/><ellipse cx="0" cy="6" rx="4" ry="3" fill="#e0707f"/></g><g data-k="f_dizzy" display="none"><path d="M-28,-12 l12,12 M-16,-12 l-12,12" stroke="#3a2a2a" stroke-width="3" stroke-linecap="round"/><path d="M16,-12 l12,12 M28,-12 l-12,12" stroke="#3a2a2a" stroke-width="3" stroke-linecap="round"/><path d="M-9,12 q4.5,-6 9,0 q4.5,6 9,0" fill="none" stroke="#3a2a2a" stroke-width="2.6" stroke-linecap="round"/><text x="34" y="-40" font-size="22">💫</text><ellipse cx="-38" cy="4" rx="9" ry="5.5" fill="#ff9fb0" opacity=".75"/><ellipse cx="38" cy="4" rx="9" ry="5.5" fill="#ff9fb0" opacity=".75"/><ellipse cx="0" cy="6" rx="4" ry="3" fill="#e0707f"/></g></g></g></svg>`,
+    draw(p,r){ chDraw(p,r); } },
+  bunny:{nm:'🐰 토끼 몽실', svg:()=>`<svg viewBox="0 0 200 200">
+      <circle cx="100" cy="100" r="90" fill="#fff" stroke="rgba(0,0,0,.06)" stroke-width="12"/>
+      <circle data-k="rg" cx="100" cy="100" r="90" fill="none" stroke="var(--c)" stroke-width="12" stroke-linecap="round" transform="rotate(-90 100 100)" pathLength="1000" stroke-dasharray="1000 1000"/>
+      <g transform="translate(100 124) scale(0.72)"><g data-k="ch" class="chs"><g stroke="#9a8aa0" stroke-width="3">
+<ellipse cx="-24" cy="-80" rx="14" ry="38" fill="#fff" transform="rotate(-10 -24 -80)"/><ellipse cx="-24" cy="-78" rx="6" ry="26" fill="#ffc3d1" stroke="none" transform="rotate(-10 -24 -78)"/>
+<ellipse cx="24" cy="-80" rx="14" ry="38" fill="#fff" transform="rotate(10 24 -80)"/><ellipse cx="24" cy="-78" rx="6" ry="26" fill="#ffc3d1" stroke="none" transform="rotate(10 24 -78)"/>
+<ellipse cx="0" cy="8" rx="68" ry="58" fill="#fff"/>
+<ellipse cx="-30" cy="60" rx="12" ry="7" fill="#fff"/><ellipse cx="30" cy="60" rx="12" ry="7" fill="#fff"/>
+</g><circle cx="46" cy="-40" r="9" fill="#bfe8c9"/><circle cx="46" cy="-40" r="4" fill="#ffe07a"/><g data-k="f_happy" display="inline"><ellipse cx="-22" cy="-2" rx="6" ry="7.5" fill="#4a3f55"/><circle cx="-20" cy="-5" r="2.3" fill="#fff"/><ellipse cx="22" cy="-2" rx="6" ry="7.5" fill="#4a3f55"/><circle cx="24" cy="-5" r="2.3" fill="#fff"/><path d="M-7,12 q3.5,5 7,0 q3.5,5 7,0" fill="none" stroke="#4a3f55" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="-38" cy="8" rx="9" ry="5.5" fill="#ff9fb0" opacity=".75"/><ellipse cx="38" cy="8" rx="9" ry="5.5" fill="#ff9fb0" opacity=".75"/><path d="M-4,4 l4,4 l4,-4z" fill="#f08aa0"/></g><g data-k="f_wow" display="none"><circle cx="-22" cy="-2" r="7" fill="#fff" stroke="#4a3f55" stroke-width="2.6"/><circle cx="-22" cy="-1" r="3.6" fill="#4a3f55"/><circle cx="22" cy="-2" r="7" fill="#fff" stroke="#4a3f55" stroke-width="2.6"/><circle cx="22" cy="-1" r="3.6" fill="#4a3f55"/><ellipse cx="0" cy="16" rx="5" ry="6.5" fill="#b5473f"/><path d="M40,-30 q-4,10 0,14 q4,-4 0,-14z" fill="#8fd3ff"/><ellipse cx="-38" cy="8" rx="9" ry="5.5" fill="#ff9fb0" opacity=".75"/><ellipse cx="38" cy="8" rx="9" ry="5.5" fill="#ff9fb0" opacity=".75"/><path d="M-4,4 l4,4 l4,-4z" fill="#f08aa0"/></g><g data-k="f_dizzy" display="none"><path d="M-28,-8 l12,12 M-16,-8 l-12,12" stroke="#4a3f55" stroke-width="3" stroke-linecap="round"/><path d="M16,-8 l12,12 M28,-8 l-12,12" stroke="#4a3f55" stroke-width="3" stroke-linecap="round"/><path d="M-9,16 q4.5,-6 9,0 q4.5,6 9,0" fill="none" stroke="#4a3f55" stroke-width="2.6" stroke-linecap="round"/><text x="34" y="-36" font-size="22">💫</text><ellipse cx="-38" cy="8" rx="9" ry="5.5" fill="#ff9fb0" opacity=".75"/><ellipse cx="38" cy="8" rx="9" ry="5.5" fill="#ff9fb0" opacity=".75"/><path d="M-4,4 l4,4 l4,-4z" fill="#f08aa0"/></g></g></g></svg>`,
+    draw(p,r){ chDraw(p,r); } },
+  kitty:{nm:'🐱 고양이 귤이', svg:()=>`<svg viewBox="0 0 200 200">
+      <circle cx="100" cy="100" r="90" fill="#fff" stroke="rgba(0,0,0,.06)" stroke-width="12"/>
+      <circle data-k="rg" cx="100" cy="100" r="90" fill="none" stroke="var(--c)" stroke-width="12" stroke-linecap="round" transform="rotate(-90 100 100)" pathLength="1000" stroke-dasharray="1000 1000"/>
+      <g transform="translate(100 108) scale(0.84)"><g data-k="ch" class="chs"><g stroke="#b0703a" stroke-width="3" stroke-linejoin="round">
+<path d="M-62,-12 L-58,-72 L-18,-46Z" fill="#ffc98a"/><path d="M-54,-28 L-52,-58 L-30,-44Z" fill="#ffb3b3" stroke="none"/>
+<path d="M62,-12 L58,-72 L18,-46Z" fill="#ffc98a"/><path d="M54,-28 L52,-58 L30,-44Z" fill="#ffb3b3" stroke="none"/>
+<ellipse cx="0" cy="8" rx="70" ry="58" fill="#ffc98a"/>
+<path d="M-14,-49 q4,14 0,22 M0,-50 q0,14 0,22 M14,-49 q-4,14 0,22" fill="none" stroke="#e8964a" stroke-width="5" stroke-linecap="round"/>
+<ellipse cx="0" cy="30" rx="30" ry="18" fill="#fff3e2" stroke="none"/>
+<ellipse cx="-30" cy="60" rx="12" ry="7" fill="#fff3e2"/><ellipse cx="30" cy="60" rx="12" ry="7" fill="#fff3e2"/>
+</g>
+<path d="M-58,12 l-22,-4 M-58,20 l-22,4 M58,12 l22,-4 M58,20 l22,4" stroke="#b0703a" stroke-width="2" stroke-linecap="round"/><g data-k="f_happy" display="inline"><ellipse cx="-22" cy="-2" rx="6" ry="7.5" fill="#4a2f1f"/><circle cx="-20" cy="-5" r="2.3" fill="#fff"/><ellipse cx="22" cy="-2" rx="6" ry="7.5" fill="#4a2f1f"/><circle cx="24" cy="-5" r="2.3" fill="#fff"/><path d="M-7,12 q3.5,5 7,0 q3.5,5 7,0" fill="none" stroke="#4a2f1f" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="-38" cy="8" rx="9" ry="5.5" fill="#ff9fb0" opacity=".75"/><ellipse cx="38" cy="8" rx="9" ry="5.5" fill="#ff9fb0" opacity=".75"/><path d="M-4,4 l4,4 l4,-4z" fill="#f08aa0"/></g><g data-k="f_wow" display="none"><circle cx="-22" cy="-2" r="7" fill="#fff" stroke="#4a2f1f" stroke-width="2.6"/><circle cx="-22" cy="-1" r="3.6" fill="#4a2f1f"/><circle cx="22" cy="-2" r="7" fill="#fff" stroke="#4a2f1f" stroke-width="2.6"/><circle cx="22" cy="-1" r="3.6" fill="#4a2f1f"/><ellipse cx="0" cy="16" rx="5" ry="6.5" fill="#b5473f"/><path d="M40,-30 q-4,10 0,14 q4,-4 0,-14z" fill="#8fd3ff"/><ellipse cx="-38" cy="8" rx="9" ry="5.5" fill="#ff9fb0" opacity=".75"/><ellipse cx="38" cy="8" rx="9" ry="5.5" fill="#ff9fb0" opacity=".75"/><path d="M-4,4 l4,4 l4,-4z" fill="#f08aa0"/></g><g data-k="f_dizzy" display="none"><path d="M-28,-8 l12,12 M-16,-8 l-12,12" stroke="#4a2f1f" stroke-width="3" stroke-linecap="round"/><path d="M16,-8 l12,12 M28,-8 l-12,12" stroke="#4a2f1f" stroke-width="3" stroke-linecap="round"/><path d="M-9,16 q4.5,-6 9,0 q4.5,6 9,0" fill="none" stroke="#4a2f1f" stroke-width="2.6" stroke-linecap="round"/><text x="34" y="-36" font-size="22">💫</text><ellipse cx="-38" cy="8" rx="9" ry="5.5" fill="#ff9fb0" opacity=".75"/><ellipse cx="38" cy="8" rx="9" ry="5.5" fill="#ff9fb0" opacity=".75"/><path d="M-4,4 l4,4 l4,-4z" fill="#f08aa0"/></g></g></g></svg>`,
+    draw(p,r){ chDraw(p,r); } },
 };
 
 /* ── 맞추기 화면 ── */
